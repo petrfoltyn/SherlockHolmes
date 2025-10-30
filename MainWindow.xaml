@@ -1,0 +1,163 @@
+<Window x:Class="SherlockHolmes.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:SherlockHolmes"
+        mc:Ignorable="d"
+        Title="Sherlock Holmes File Comparison" Height="650" Width="1000"
+        WindowStartupLocation="CenterScreen">
+    <DockPanel>
+        <StackPanel DockPanel.Dock="Top" Orientation="Vertical" Margin="10">
+            <TextBlock Text="{Binding FilteredCollection.Count, StringFormat='Found {0} files'}" 
+                      Margin="0,0,0,10"/>
+            
+            <GroupBox Header="File Types" Padding="5">
+                <StackPanel>
+                    <WrapPanel>
+                        <CheckBox Content="TCL Files (.tcl)" 
+                                  IsChecked="{Binding ShowTcl}"
+                                  Margin="5"/>
+                        <CheckBox Content="XML Files (.xml)" 
+                                  IsChecked="{Binding ShowXml}"
+                                  Margin="5"/>
+                        <CheckBox Content="LST Files (.lst)" 
+                                  IsChecked="{Binding ShowLst}"
+                                  Margin="5"/>
+                        <CheckBox Content="CSV Files (.csv)" 
+                                  IsChecked="{Binding ShowCsv}"
+                                  Margin="5"/>
+                    </WrapPanel>
+                    
+                    <WrapPanel Margin="0,10,0,0">
+                        <CheckBox Content="Show Only Different Files" 
+                                  IsChecked="{Binding ShowOnlyDifferent}"
+                                  Margin="5"/>
+                        <CheckBox Content="Show Full Path" 
+                                  IsChecked="{Binding ShowFullPath}"
+                                  Margin="5"/>
+                    </WrapPanel>
+                </StackPanel>
+            </GroupBox>
+
+            <GroupBox Header="Comparison Settings" Padding="5" Margin="0,10,0,0">
+                <StackPanel>
+                    <TextBlock Text="Select comparison methods to use when detecting file differences:" 
+                               Margin="5,0,5,5"
+                               FontSize="11"
+                               Foreground="#666666"/>
+                    <WrapPanel>
+                        <CheckBox Content="Use Binary Comparison (byte-by-byte)" 
+                                  IsChecked="{Binding UseBinaryComparison}"
+                                  Margin="5"
+                                  ToolTip="Compare files byte-by-byte for exact binary match"/>
+                        <CheckBox Content="Use Length Comparison" 
+                                  IsChecked="{Binding UseLengthComparison}"
+                                  Margin="5"
+                                  ToolTip="Compare files by their length in characters"/>
+                    </WrapPanel>
+                    <TextBlock Text="Note: Text comparison (DiffPlex) is always active. Changes take effect immediately." 
+                               Margin="5,5,5,0"
+                               FontSize="10"
+                               FontStyle="Italic"
+                               Foreground="#999999"/>
+                </StackPanel>
+            </GroupBox>
+        </StackPanel>
+
+        <StackPanel DockPanel.Dock="Bottom" Margin="10">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                
+                <TextBox Text="{Binding MessageToLog, UpdateSourceTrigger=PropertyChanged}"
+                         Margin="0,0,10,0"
+                         MinHeight="50"
+                         AcceptsReturn="True"
+                         TextWrapping="Wrap"
+                         VerticalAlignment="Center"
+                         VerticalScrollBarVisibility="Auto"/>
+                
+                <Button Grid.Column="1"
+                        Content="Copy Selected Files and write message to info"
+                        Command="{Binding CopyFilesCommand}"
+                        Padding="10,5"
+                        MinWidth="120"/>
+            </Grid>
+        </StackPanel>
+        
+        <DataGrid x:Name="filesDataGrid" 
+                  AutoGenerateColumns="False" 
+                  ItemsSource="{Binding FilteredCollection}"
+                  IsReadOnly="False"
+                  Margin="10"
+                  CanUserResizeRows="False"
+                  CanUserAddRows="False"
+                  CanUserDeleteRows="False"
+                  AlternatingRowBackground="#FFF8F8F8"
+                  GridLinesVisibility="Horizontal"
+                  HeadersVisibility="Column"
+                  SelectionMode="Single"
+                  SelectionUnit="FullRow">
+            <DataGrid.InputBindings>
+                <MouseBinding MouseAction="LeftDoubleClick" 
+                             Command="{Binding CompareFilesCommand}"
+                             CommandParameter="{Binding RelativeSource={RelativeSource AncestorType=DataGrid}, 
+                                                       Path=SelectedItem}"/>
+            </DataGrid.InputBindings>
+            
+            <DataGrid.Resources>
+                <Style TargetType="DataGridRow">
+                    <Style.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter Property="Background" Value="#FFE8E8E8"/>
+                        </Trigger>
+                    </Style.Triggers>
+                </Style>
+            </DataGrid.Resources>
+            
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="File Name" 
+                                  Width="*"
+                                  IsReadOnly="True">
+                    <DataGridTextColumn.Binding>
+                        <MultiBinding>
+                            <MultiBinding.Converter>
+                                <local:FilePathConverter/>
+                            </MultiBinding.Converter>
+                            <Binding Path="Name"/>
+                            <Binding Path="FullPath"/>
+                            <Binding Path="DataContext.ShowFullPath" 
+                                     RelativeSource="{RelativeSource AncestorType=Window}"/>
+                        </MultiBinding>
+                    </DataGridTextColumn.Binding>
+                    <DataGridTextColumn.ElementStyle>
+                        <Style TargetType="TextBlock">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding AreDifferent}" Value="True">
+                                    <Setter Property="Foreground" Value="Red"/>
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding AreDifferent}" Value="False">
+                                    <Setter Property="Foreground" Value="Green"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </DataGridTextColumn.ElementStyle>
+                </DataGridTextColumn>
+                
+                <DataGridCheckBoxColumn Width="Auto">
+                    <DataGridCheckBoxColumn.Header>
+                        <CheckBox IsChecked="{Binding DataContext.SelectAll, 
+                                  RelativeSource={RelativeSource AncestorType=DataGrid}, 
+                                  UpdateSourceTrigger=PropertyChanged}"/>
+                    </DataGridCheckBoxColumn.Header>
+                    <DataGridCheckBoxColumn.Binding>
+                        <Binding Path="Rewrite" UpdateSourceTrigger="PropertyChanged"/>
+                    </DataGridCheckBoxColumn.Binding>
+                </DataGridCheckBoxColumn>
+            </DataGrid.Columns>
+        </DataGrid>
+    </DockPanel>
+</Window>

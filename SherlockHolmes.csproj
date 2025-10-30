@@ -1,0 +1,37 @@
+<Project Sdk="Microsoft.NET.Sdk" ImportDirectoryBuildProps="false" ImportDirectoryBuildTargets="false">
+  
+  <PropertyGroup>
+    <!-- Target Framework -->
+    <TargetFramework>net8.0-windows</TargetFramework>
+    
+    <!-- Application Settings -->
+    <OutputType>WinExe</OutputType>
+    <UseWPF>true</UseWPF>
+    <LangVersion>12</LangVersion>
+    
+    <!-- Platform Configuration -->
+    <PlatformTarget>x64</PlatformTarget>
+    <Platforms>x64</Platforms>
+    
+    <!-- Build Settings -->
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    
+    <!-- Application Information -->
+    <AssemblyName>SherlockHolmes</AssemblyName>
+    <RootNamespace>SherlockHolmes</RootNamespace>
+    
+    <!-- Output Settings -->
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
+  </PropertyGroup>
+  
+  <ItemGroup>
+    <Compile Remove="AssemblyInfo.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="DiffPlex" Version="1.7.2" />
+    <PackageReference Include="System.Configuration.ConfigurationManager" Version="8.0.0" />
+  </ItemGroup>
+</Project>
